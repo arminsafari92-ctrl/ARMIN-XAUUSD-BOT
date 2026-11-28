@@ -1,0 +1,14 @@
+services:
+  - type: worker
+    name: armin-xauusd-bot
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    autoDeploy: true
+    envVars:
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TWELVE_DATA_API_KEY
+        sync: false
+      - key: GOLD_SYMBOL
+        value: XAU/USD
