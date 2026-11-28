@@ -34,10 +34,12 @@ jobs:
           fi
 
       - name: Check Python Files
-        run: |
-          python -m compileall -q .
+        run: python -m compileall -q .
 
       - name: Run ARMIN XAUUSD BOT
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           if [ -f main.py ]; then
             python main.py
