@@ -12,9 +12,9 @@ import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 from matplotlib.patches import Rectangle
 
-from telegram import Update
+from telegram import Update, ReplyKeyboardMarkup, KeyboardButton
 from telegram.ext import (
-    Application, CommandHandler, ContextTypes
+    Application, CommandHandler, MessageHandler, ContextTypes, filters
 )
 
 logging.basicConfig(
@@ -518,16 +518,25 @@ def format_report(r):
     return "\n".join(lines)
 
 
+MENU_KEYBOARD = ReplyKeyboardMarkup(
+    [
+        [KeyboardButton("📊 تحلیل کامل"), KeyboardButton("💰 قیمت زنده")],
+        [KeyboardButton("📈 نمودار"), KeyboardButton("🔔 فعال‌سازی هشدار")],
+        [KeyboardButton("🔕 خاموش‌کردن هشدار"), KeyboardButton("ℹ️ راهنما")],
+    ],
+    resize_keyboard=True,
+    one_time_keyboard=False,
+    is_persistent=True,
+    input_field_placeholder="یک گزینه را انتخاب کن…",
+)
+
+
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
-        "سلام! به ARMIN XAUUSD BOT خوش آمدی.\n\n"
-        "/price - قیمت و وضعیت آخرین کندل\n"
-        "/analyze - تحلیل کامل، چارت M5 و حمایت/مقاومت\n"
-        "/alerts_on - هشدار خودکار هر ۵ دقیقه\n"
-        "/alerts_off - خاموش کردن هشدارها\n"
-        "/help - راهنما"
+        "سلام! به ARMIN GOLD AI خوش آمدی.\n"
+        "از منوی پایین صفحه، هر زمان خواستی تحلیل یا قیمت را انتخاب کن.",
+        reply_markup=MENU_KEYBOARD
     )
-
 
 async def help_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await start(update, context)
@@ -572,6 +581,20 @@ async def analyze_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     finally:
         if chart is not None:
             chart.close()
+
+
+async def menu_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    choice = (update.message.text or "").strip()
+    if choice in ("📊 تحلیل کامل", "📈 نمودار"):
+        await analyze_cmd(update, context)
+    elif choice == "💰 قیمت زنده":
+        await price_cmd(update, context)
+    elif choice == "🔔 فعال‌سازی هشدار":
+        await alerts_on(update, context)
+    elif choice == "🔕 خاموش‌کردن هشدار":
+        await alerts_off(update, context)
+    elif choice == "ℹ️ راهنما":
+        await start(update, context)
 
 
 async def alert_job(context: ContextTypes.DEFAULT_TYPE):
@@ -626,6 +649,7 @@ def main():
     app.add_handler(CommandHandler("analyze", analyze_cmd))
     app.add_handler(CommandHandler("alerts_on", alerts_on))
     app.add_handler(CommandHandler("alerts_off", alerts_off))
+    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, menu_handler))
     log.info("ARMIN XAUUSD BOT is starting")
     app.run_polling(drop_pending_updates=True)
 
